@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ukulele-saathi-v2';
+const CACHE_NAME = 'ukulele-saathi-v4';
 const ASSETS = [
   './',
   './index.html',

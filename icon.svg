@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#FAF6F0"/>
+  <rect x="28" y="28" width="456" height="456" rx="92" fill="#F2E9DC" stroke="#DFD2C0" stroke-width="4"/>
+  <!-- Ukulele neck -->
+  <rect x="234" y="64" width="44" height="190" rx="8" fill="#4A2F20"/>
+  <!-- Headstock -->
+  <rect x="224" y="48" width="64" height="52" rx="14" fill="#3A2418"/>
+  <circle cx="212" cy="64" r="9" fill="#C5A46D"/>
+  <circle cx="212" cy="86" r="9" fill="#C5A46D"/>
+  <circle cx="300" cy="64" r="9" fill="#C5A46D"/>
+  <circle cx="300" cy="86" r="9" fill="#C5A46D"/>
+  <!-- Frets -->
+  <line x1="234" y1="126" x2="278" y2="126" stroke="#D9C3A3" stroke-width="3"/>
+  <line x1="234" y1="158" x2="278" y2="158" stroke="#D9C3A3" stroke-width="3"/>
+  <line x1="234" y1="190" x2="278" y2="190" stroke="#D9C3A3" stroke-width="3"/>
+  <line x1="234" y1="222" x2="278" y2="222" stroke="#D9C3A3" stroke-width="3"/>
+  <!-- Ukulele body (figure-8 warm koa wood) -->
+  <path d="M256 218
+           C206 218, 174 248, 174 286
+           C174 310, 188 326, 188 338
+           C188 350, 152 368, 152 406
+           C152 450, 198 470, 256 470
+           C314 470, 360 450, 360 406
+           C360 368, 324 350, 324 338
+           C324 326, 338 310, 338 286
+           C338 248, 306 218, 256 218 Z"
+        fill="#C85A32"/>
+  <path d="M256 228
+           C212 228, 184 254, 184 288
+           C184 310, 198 326, 198 338
+           C198 352, 164 368, 164 404
+           C164 442, 204 460, 256 460
+           C308 460, 348 442, 348 404
+           C348 368, 314 352, 314 338
+           C314 326, 328 310, 328 288
+           C328 254, 300 228, 256 228 Z"
+        fill="#D66B41"/>
+  <!-- Soundhole & rosette -->
+  <circle cx="256" cy="312" r="40" fill="none" stroke="#FAF6F0" stroke-width="4" opacity="0.7"/>
+  <circle cx="256" cy="312" r="32" fill="#2B1D14"/>
+  <!-- Bridge -->
+  <rect x="218" y="392" width="76" height="18" rx="6" fill="#3A2418"/>
+  <rect x="226" y="398" width="60" height="4" rx="2" fill="#FAF6F0"/>
+  <!-- 4 Strings -->
+  <line x1="242" y1="100" x2="236" y2="398" stroke="#FAF6F0" stroke-width="2.5" opacity="0.9"/>
+  <line x1="251" y1="100" x2="249" y2="398" stroke="#FAF6F0" stroke-width="2.5" opacity="0.9"/>
+  <line x1="261" y1="100" x2="263" y2="398" stroke="#FAF6F0" stroke-width="2.5" opacity="0.9"/>
+  <line x1="270" y1="100" x2="276" y2="398" stroke="#FAF6F0" stroke-width="2.5" opacity="0.9"/>
+  <!-- Finger dot on C chord (3rd fret A string) -->
+  <circle cx="270" cy="174" r="10" fill="#2F6F5E" stroke="#FAF6F0" stroke-width="2.5"/>
+</svg>

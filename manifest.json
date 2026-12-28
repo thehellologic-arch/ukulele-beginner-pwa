@@ -1,0 +1,19 @@
+{
+  "name": "Ukulele Saathi — Beginner Ukulele Studio",
+  "short_name": "Ukulele Saathi",
+  "description": "Beginner ukulele learning app with real sound, live mic tuner, interactive chords, strumming trainer, 7-day lessons, and starter songs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAF6F0",
+  "theme_color": "#C85A32",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

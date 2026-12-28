@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C85A32">
+  <meta name="description" content="Ukulele Saathi — Split-Screen Live Camera & Audio Beginner Ukulele Coach PWA. Listens to your ukulele chords, pitch & rhythm, records practice, and gives real coaching feedback.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ukulele Saathi">
+  <title>Ukulele Saathi — Split-Screen Live Ukulele Coach & Beginner Studio</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="Ukulele Saathi" class="brand-icon" width="38" height="38">
+        <div>
+          <h1 class="brand-title">Ukulele Saathi</h1>
+          <p class="brand-sub">Live Camera & Audio Beginner Ukulele Coach</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="progress-chip" id="headerProgressChip" title="Your learning progress">
+          <span class="progress-chip-value" id="headerDaysCount">0/7</span>
+          <span class="progress-chip-label">Days</span>
+        </div>
+        <button type="button" class="icon-toggle" id="leftHandedToggle" aria-pressed="false" title="Switch Left / Right Handed diagrams">
+          <span id="handedLabel">Right-Hand</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Desktop Navigation Tabs (5 clean tabs) -->
+    <nav class="main-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn is-active" data-tab="coach" id="nav-coach">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+        <span>Live Coach</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="learn" id="nav-learn">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>7-Day Path</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tuner" id="nav-tuner">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        <span>Tuner</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="chords" id="nav-chords">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="18" x="4" y="3" rx="2"/><line x1="8" x2="8" y1="3" y2="21"/><line x1="12" x2="12" y1="3" y2="21"/><line x1="16" x2="16" y1="3" y2="21"/><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/></svg>
+        <span>Chords</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="play" id="nav-play">
+        <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Strum &amp; Songs</span>
+      </button>
+    </nav>
+
+    <!-- Main View Container -->
+    <main class="main-content">
+
+      <!-- ==================== TAB 1: SPLIT-SCREEN LIVE COACH ==================== -->
+      <section class="tab-panel is-active" id="panel-coach" aria-labelledby="nav-coach">
+        <div class="panel-intro coach-intro">
+          <div>
+            <p class="eyebrow">50/50 Split-Screen Practice Studio</p>
+            <h2>Live Ukulele Coach &amp; Self-Recorder</h2>
+            <p class="lead">Upar real-time Coach aapke ukulele ki tune, chord clarity aur rhythm sunega — neeche live camera par aap khud ko dekho aur record karo. Session ke baad real coach report milegi!</p>
+          </div>
+          <div class="coach-top-toggles">
+            <button type="button" class="btn btn-secondary" id="coachVoiceToggle" aria-pressed="false">Voice Coach: Off</button>
+            <button type="button" class="btn btn-secondary" id="coachOverlayToggle" aria-pressed="true">Posture Guide</button>
+          </div>
+        </div>
+
+        <!-- Live Split-Screen Container -->
+        <div id="coachLivePanel" class="split-coach-shell">
+
+          <!-- TOP 50%: COACH BRAIN, TARGET CHORD & LIVE AUDIO ANALYSIS -->
+          <div class="split-top-coach">
+            <div class="coach-drill-bar">
+              <div class="coach-drill-picker">
+                <label for="coachDrillSelect" class="mini-label">Practice Drill</label>
+                <select id="coachDrillSelect" class="select-input"></select>
+              </div>
+              <button type="button" class="btn btn-secondary" id="coachHearTargetBtn">Hear Target Chord</button>
+            </div>
+
+            <p class="coach-drill-sub" id="coachDrillSubtitle"></p>
+
+            <!-- Live Coaching Feedback Banner -->
+            <div class="coach-live-banner is-info" id="coachLiveBanner" role="status" aria-live="polite">
+              Neeche "Start Coach &amp; Record" dabao — Coach aapki ukulele tune sunega aur posture observe karega!
+            </div>
+
+            <div class="coach-analysis-grid">
+              <!-- Target Chord Visual + Sequence -->
+              <div class="coach-target-box">
+                <div class="coach-target-head">
+                  <span class="mini-label">Target Now</span>
+                  <strong id="coachTargetChordName">C</strong>
+                </div>
+                <div id="coachTargetSvg" class="coach-mini-svg"></div>
+                <div class="coach-seq-row" id="coachChordSequence"></div>
+              </div>
+
+              <!-- Real-Time Audio & Posture HUD -->
+              <div class="coach-hud-grid">
+                <div class="hud-tile">
+                  <span class="mini-label">Listening · Detected</span>
+                  <strong class="hud-val hud-big" id="coachDetectedChord">—</strong>
+                </div>
+                <div class="hud-tile">
+                  <span class="mini-label">Tone Clarity</span>
+                  <strong class="hud-val" id="coachClarityVal">—%</strong>
+                </div>
+                <div class="hud-tile">
+                  <span class="mini-label">Pitch / Tuning</span>
+                  <strong class="hud-val" id="coachTuneStatus">Ready</strong>
+                </div>
+                <div class="hud-tile">
+                  <span class="mini-label">Camera Posture</span>
+                  <strong class="hud-val" id="coachPostureStatus">Waiting</strong>
+                </div>
+
+                <div class="hud-audio-bar-tile">
+                  <div class="hud-bar-head">
+                    <span class="mini-label">Live Ukulele Signal &amp; Strum Pulse</span>
+                    <span class="rhythm-pulse-dot" id="coachRhythmPulse" title="Strum detected"></span>
+                  </div>
+                  <div class="audio-level-track">
+                    <div class="audio-level-fill" id="coachAudioLevel" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTTOM 50%: LIVE MIRROR CAMERA & SELF-RECORDING -->
+          <div class="split-bottom-camera">
+            <div class="camera-stage">
+              <video id="coachVideo" class="coach-video" playsinline muted autoplay></video>
+
+              <!-- Translucent Ukulele Posture & Hand Zone Overlay -->
+              <svg id="coachPostureOverlay" class="posture-overlay" viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
+                <!-- Ideal 25-degree neck alignment guide -->
+                <line x1="120" y1="215" x2="510" y2="145" stroke="#FAF6F0" stroke-width="2" stroke-dasharray="8 7" opacity="0.55"/>
+                <rect x="65" y="135" width="170" height="140" rx="18" fill="none" stroke="#2D6A57" stroke-width="2" stroke-dasharray="6 5" opacity="0.7"/>
+                <text x="150" y="124" text-anchor="middle" fill="#FAF6F0" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" opacity="0.85">Strum Hand Zone</text>
+                <rect x="395" y="105" width="180" height="140" rx="18" fill="none" stroke="#C85A32" stroke-width="2" stroke-dasharray="6 5" opacity="0.75"/>
+                <text x="485" y="94" text-anchor="middle" fill="#FAF6F0" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" opacity="0.85">Fret Hand &amp; Neck (~25°)</text>
+              </svg>
+
+              <!-- Recording Pill Badge -->
+              <div class="rec-live-badge is-hidden" id="coachRecBadge">
+                <span class="rec-dot"></span>
+                <span>REC</span>
+                <span class="mono-inline" id="coachRecTimer">00:00</span>
+              </div>
+
+              <!-- Camera Off Placeholder -->
+              <div class="cam-placeholder" id="coachCamPlaceholder">
+                <div class="cam-placeholder-inner">
+                  <p class="cam-placeholder-title">Split-Screen Camera Mirror</p>
+                  <p class="cam-placeholder-sub">Camera aur Mic sirf aapke device par locally process hote hain — koi upload nahi hota.</p>
+                  <button type="button" class="btn btn-primary" id="coachPlaceholderStartBtn">Turn On Camera &amp; Start Coaching</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="camera-controls-bar">
+              <button type="button" class="btn btn-primary btn-record" id="coachRecordBtn">Start Coach &amp; Record</button>
+              <button type="button" class="btn btn-secondary" id="coachCamToggleBtn">Turn On Camera</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-Session Real Coach Report & Replay -->
+        <div id="coachReportPanel" class="coach-report-card is-hidden">
+          <div class="report-top">
+            <div>
+              <p class="eyebrow">Real Coach Practice Review</p>
+              <h3 id="reportDrillTitle">Practice Session Complete</h3>
+            </div>
+            <div class="report-score-badge">
+              <span class="mini-label">Coach Score</span>
+              <strong id="reportOverallScore">0/100</strong>
+            </div>
+          </div>
+
+          <div class="report-metrics-row">
+            <div class="metric-box">
+              <span class="mini-label">Chord &amp; Pitch</span>
+              <strong id="reportChordScore">0%</strong>
+            </div>
+            <div class="metric-box">
+              <span class="mini-label">Tone Clarity</span>
+              <strong id="reportClarityScore">0%</strong>
+            </div>
+            <div class="metric-box">
+              <span class="mini-label">Rhythm Flow</span>
+              <strong id="reportRhythmScore">0%</strong>
+            </div>
+            <div class="metric-box">
+              <span class="mini-label">Posture &amp; Frame</span>
+              <strong id="reportPostureScore">0%</strong>
+            </div>
+          </div>
+
+          <p class="report-detected-summary" id="reportDetectedSummary"></p>
+
+          <div class="report-body-grid">
+            <div>
+              <h4 class="report-subhead">Coach ke Suggestions (Next Round ke liye)</h4>
+              <div class="coach-tips-list" id="reportSuggestionsList"></div>
+            </div>
+
+            <div id="coachReplayWrap" class="replay-col">
+              <h4 class="report-subhead">Apni Recording Dekho &amp; Suno</h4>
+              <video id="coachReplayVideo" class="replay-video" controls playsinline></video>
+              <div class="report-actions">
+                <a id="coachDownloadBtn" class="btn btn-secondary" href="#" download>Save Practice Video</a>
+                <button type="button" class="btn btn-primary" id="coachPracticeAgainBtn">New Practice Round</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Saved Session History -->
+        <div class="coach-history-card">
+          <div class="section-heading">
+            <h3>Recent Coach Sessions</h3>
+            <span class="section-hint">Aapke device par saved progress</span>
+          </div>
+          <div id="coachHistoryList" class="history-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 7-DAY BEGINNER PATH ==================== -->
+      <section class="tab-panel" id="panel-learn" aria-labelledby="nav-learn">
+        <div class="hero-strip">
+          <div class="hero-copy">
+            <p class="eyebrow">Step-by-Step Beginner Course</p>
+            <h2>Apne Ukulele ke saath pehla gaana bajao — 7 din mein</h2>
+            <p class="lead">Roz sirf 10 minute. Koi mushkil music theory nahi — sidha tune karo, 4 magic chords seekho, Live Coach par practice karo, aur gaana bajao.</p>
+            <div class="hero-quick-actions">
+              <button type="button" class="btn btn-primary" id="heroStartLessonBtn">Continue Day 1</button>
+              <button type="button" class="btn btn-secondary" id="heroOpenCoachBtn">Open Live Camera Coach</button>
+            </div>
+          </div>
+
+          <div class="mini-uke-stage" aria-label="Interactive open strings preview">
+            <div class="mini-uke-header">
+              <span class="mini-uke-title">Tap to Pluck Open Strings</span>
+              <span class="mono-tag">G · C · E · A</span>
+            </div>
+            <div class="open-strings-rack" id="heroStringsRack"></div>
+            <p class="mini-uke-mnemonic">Yaad rakhne ka trick: <strong>G</strong>ood <strong>C</strong>ats <strong>E</strong>at <strong>A</strong>pples</p>
+          </div>
+        </div>
+
+        <div class="roadmap-progress-bar-wrap">
+          <div class="roadmap-progress-meta">
+            <span id="roadmapProgressText">0 of 7 days completed</span>
+            <span id="masteredChordsSummary">0 chords mastered</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="roadmapProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <article class="lesson-spotlight" id="lessonSpotlight"></article>
+
+        <div class="section-heading">
+          <h3>7-Day Beginner Roadmap</h3>
+          <span class="section-hint">Kisi bhi day par tap karke practice shuru karo</span>
+        </div>
+        <div class="day-grid" id="dayGrid"></div>
+      </section>
+
+      <!-- ==================== TAB 3: TUNER ==================== -->
+      <section class="tab-panel" id="panel-tuner" aria-labelledby="nav-tuner">
+        <div class="panel-intro">
+          <div>
+            <p class="eyebrow">Standard G-C-E-A Tuning</p>
+            <h2>Ukulele Tuner</h2>
+            <p class="lead">Mic on karke live tune karo, ya neeche kisi bhi string par tap karke uski awaaz suno aur match karo.</p>
+          </div>
+          <div class="tuner-mode-controls">
+            <button type="button" class="btn btn-primary" id="micToggleBtn">Start Live Mic Tuner</button>
+            <button type="button" class="btn btn-secondary" id="autoRepeatToggle" aria-pressed="false">Auto-Repeat: Off</button>
+          </div>
+        </div>
+
+        <div class="tuner-layout">
+          <div class="tuner-meter-card">
+            <div class="tuner-status-row">
+              <span class="tuner-mode-label" id="tunerModeBadge">Reference Mode</span>
+              <span class="mono-tag" id="tunerFreqReadout">— Hz</span>
+            </div>
+
+            <div class="tuner-note-display">
+              <div class="tuner-big-note" id="tunerDetectedNote">G4</div>
+              <div class="tuner-guidance" id="tunerGuidance">Tap a string below or turn on Live Mic</div>
+            </div>
+
+            <div class="cents-gauge" aria-label="Tuning accuracy meter">
+              <div class="cents-scale">
+                <span>Flat (Loose)</span>
+                <span class="cents-center-label">IN TUNE</span>
+                <span>Sharp (Tight)</span>
+              </div>
+              <div class="cents-track">
+                <div class="cents-sweetspot"></div>
+                <div class="cents-needle" id="tunerNeedle" style="left: 50%"></div>
+              </div>
+              <div class="cents-ticks">
+                <span>-50¢</span>
+                <span>-25¢</span>
+                <span>0¢</span>
+                <span>+25¢</span>
+                <span>+50¢</span>
+              </div>
+            </div>
+
+            <p class="tuner-tip" id="tunerTip">
+              <strong>Beginner Tip:</strong> Agar note <em>Flat</em> dikhe toh peg ko dheere-dheere tight karo. Naye ukulele ki nylon strings pehle kuch din thodi loose hoti rehti hain — ye bilkul normal hai!
+            </p>
+          </div>
+
+          <div class="headstock-card">
+            <div class="headstock-header">
+              <h3>Tap a String to Hear Tone</h3>
+              <span class="section-hint">Top string (4th) = G · Bottom string (1st) = A</span>
+            </div>
+
+            <div class="tuner-strings-grid" id="tunerStringsGrid"></div>
+
+            <button type="button" class="btn btn-secondary full-width" id="playAllStringsBtn">
+              Pluck All 4 Strings (G → C → E → A)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CHORDS & SWITCH TRAINER ==================== -->
+      <section class="tab-panel" id="panel-chords" aria-labelledby="nav-chords">
+        <div class="panel-intro">
+          <div>
+            <p class="eyebrow">Interactive Fretboard</p>
+            <h2>Beginner Chord Library</h2>
+            <p class="lead">Sirf <strong>C, G, Am, F</strong> seekh kar aap 100+ Hindi aur English gaane baja sakte ho. Diagram ki kisi bhi string par tap karke uski awaaz suno!</p>
+          </div>
+          <div class="chord-mode-switch" role="tablist">
+            <button type="button" class="seg-btn is-active" id="chordViewExploreBtn" data-chord-mode="explore">Chord Explorer</button>
+            <button type="button" class="seg-btn" id="chordViewTrainerBtn" data-chord-mode="trainer">Switch Trainer (60s)</button>
+          </div>
+        </div>
+
+        <div id="chordExploreView">
+          <div class="filter-row" id="chordGroupFilters">
+            <button type="button" class="filter-pill is-active" data-group="starter">Starter 4 (C, Am, F, G)</button>
+            <button type="button" class="filter-pill" data-group="next">Next 4 (Em, Dm, D, A)</button>
+            <button type="button" class="filter-pill" data-group="bonus">Bonus 7ths &amp; More</button>
+            <button type="button" class="filter-pill" data-group="all">All 12 Chords</button>
+          </div>
+
+          <div class="chord-workspace">
+            <div class="chord-selector-grid" id="chordSelectorGrid"></div>
+
+            <div class="chord-stage" id="chordStage">
+              <div class="chord-stage-top">
+                <div>
+                  <div class="chord-title-line">
+                    <h3 class="chord-big-name" id="activeChordName">C Major</h3>
+                    <span class="difficulty-tag" id="activeChordDifficulty">Level 1 · 1 Finger</span>
+                  </div>
+                  <p class="chord-notes-line" id="activeChordNotes">Notes: G · C · E · C</p>
+                </div>
+                <button type="button" class="btn btn-outline-sage" id="toggleMasteredBtn">Mark Mastered</button>
+              </div>
+
+              <div class="chord-stage-body">
+                <div class="fretboard-stage-box">
+                  <div id="activeChordSvgWrap" class="fretboard-svg-wrap" aria-label="Interactive chord diagram"></div>
+                  <p class="diagram-hint">Tip: Har string par alag-alag tap karke check karo ki sab saaf baj rahi hain!</p>
+                </div>
+
+                <div class="chord-details-col">
+                  <div class="finger-legend">
+                    <h4>Finger Guide</h4>
+                    <ul id="activeChordFingers"></ul>
+                  </div>
+
+                  <div class="coaching-box">
+                    <h4>Beginner Coaching Tip</h4>
+                    <p id="activeChordTip"></p>
+                  </div>
+
+                  <div class="chord-audio-actions">
+                    <button type="button" class="btn btn-primary" id="strumActiveChordBtn">Strum Chord</button>
+                    <button type="button" class="btn btn-secondary" id="arpeggioActiveChordBtn">Pluck 1-by-1</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="chordTrainerView" class="is-hidden">
+          <div class="trainer-card">
+            <div class="trainer-header">
+              <div>
+                <h3>1-Minute Chord Switch Drill</h3>
+                <p class="lead">Fast aur clean chord change karne ka sabse best tarika: 60 seconds mein dono chords ke beech smoothly switch karo.</p>
+              </div>
+              <div class="trainer-best-badge" id="trainerBestBadge">Best: — switches</div>
+            </div>
+
+            <div class="trainer-pair-row">
+              <label class="field-group">
+                <span>Quick Pair Preset</span>
+                <select id="trainerPairPreset" class="select-input">
+                  <option value="C|Am">C ↔ Am (Day 3 — Easiest)</option>
+                  <option value="C|F">C ↔ F (Day 4 — Smooth)</option>
+                  <option value="Am|F">Am ↔ F (1-Finger Pivot!)</option>
+                  <option value="C|G">C ↔ G (Classic Challenge)</option>
+                  <option value="G|Em">G ↔ Em (Bollywood Essential)</option>
+                  <option value="F|G">F ↔ G (Level Up)</option>
+                </select>
+              </label>
+
+              <label class="field-group">
+                <span>Chord A</span>
+                <select id="trainerChordA" class="select-input"></select>
+              </label>
+
+              <label class="field-group">
+                <span>Chord B</span>
+                <select id="trainerChordB" class="select-input"></select>
+              </label>
+
+              <label class="field-group">
+                <span>Guide BPM (<span id="trainerBpmVal">65</span>)</span>
+                <input type="range" id="trainerBpm" min="45" max="110" value="65">
+              </label>
+            </div>
+
+            <div class="trainer-diagrams-row">
+              <div class="trainer-diagram-card is-highlighted" id="trainerBoxA">
+                <div class="trainer-box-head">
+                  <strong id="trainerNameA">C</strong>
+                  <button type="button" class="btn-link" id="trainerHearA">Hear</button>
+                </div>
+                <div id="trainerSvgA"></div>
+              </div>
+
+              <div class="trainer-center-controls">
+                <div class="trainer-timer" id="trainerTimerDisplay">60s</div>
+                <div class="trainer-counter-wrap">
+                  <button type="button" class="btn btn-primary btn-lg" id="trainerCountBtn">+1 Switch (<span id="trainerCountVal">0</span>)</button>
+                </div>
+                <div class="trainer-play-btns">
+                  <button type="button" class="btn btn-secondary" id="trainerStartBtn">Start 60s Drill</button>
+                  <button type="button" class="btn btn-ghost" id="trainerResetBtn">Reset</button>
+                </div>
+              </div>
+
+              <div class="trainer-diagram-card" id="trainerBoxB">
+                <div class="trainer-box-head">
+                  <strong id="trainerNameB">Am</strong>
+                  <button type="button" class="btn-link" id="trainerHearB">Hear</button>
+                </div>
+                <div id="trainerSvgB"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: STRUM LAB & SONGS ==================== -->
+      <section class="tab-panel" id="panel-play" aria-labelledby="nav-play">
+        <div class="panel-intro">
+          <div>
+            <p class="eyebrow">Rhythm &amp; Play-Along Studio</p>
+            <h2>Strum Lab &amp; Starter Songs</h2>
+            <p class="lead">Pehle Strum Lab mein right-hand groove set karo, phir Starter Songs ke saath full gaana bajao!</p>
+          </div>
+          <div class="chord-mode-switch" role="tablist">
+            <button type="button" class="seg-btn is-active" data-play-mode="strum" id="playModeStrumBtn">Strum Lab</button>
+            <button type="button" class="seg-btn" data-play-mode="songs" id="playModeSongsBtn">Songs &amp; Jammer</button>
+          </div>
+        </div>
+
+        <!-- Sub-view A: Strum Lab -->
+        <div id="playStrumView">
+          <div class="strum-pattern-picker" id="strumPatternPicker"></div>
+
+          <div class="strum-stage-card">
+            <div class="strum-stage-head">
+              <div>
+                <h3 id="strumActiveTitle">The Island Strum</h3>
+                <p id="strumActiveDesc" class="lead"></p>
+              </div>
+              <div class="strum-head-right">
+                <div class="strum-current-chord-box">
+                  <span class="mini-label">Playing Chord</span>
+                  <strong id="strumCurrentChordLabel">C</strong>
+                </div>
+                <div class="strum-play-controls">
+                  <button type="button" class="btn btn-primary" id="strumPlayBtn">Play Pattern</button>
+                  <button type="button" class="btn btn-secondary" id="strumClickToggle" aria-pressed="true">Click: On</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="strum-beat-grid" id="strumBeatGrid" aria-live="off"></div>
+
+            <div class="strum-controls-bar">
+              <div class="control-block">
+                <label for="strumBpmSlider">Tempo: <strong class="mono-inline"><span id="strumBpmValue">82</span> BPM</strong></label>
+                <input type="range" id="strumBpmSlider" min="50" max="135" value="82">
+                <div class="bpm-presets">
+                  <button type="button" class="mini-pill" data-bpm="62">Slow 62</button>
+                  <button type="button" class="mini-pill" data-bpm="82">Comfy 82</button>
+                  <button type="button" class="mini-pill" data-bpm="104">Normal 104</button>
+                </div>
+              </div>
+
+              <div class="control-block">
+                <label for="strumProgressionSelect">Chord Progression Loop</label>
+                <select id="strumProgressionSelect" class="select-input">
+                  <option value="C">Single Chord: C (Best for learning rhythm)</option>
+                  <option value="C,G,Am,F">Magic 4-Chord Loop: C → G → Am → F</option>
+                  <option value="C,Am,F,G">50s / Romantic Loop: C → Am → F → G</option>
+                  <option value="G,D,Em,C">Warm Acoustic: G → D → Em → C</option>
+                  <option value="Am,G,C,C">Island Groove: Am → G → C → C</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="coaching-box">
+              <h4>Wrist &amp; Rhythm Tip</h4>
+              <p id="strumCoachingTip"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view B: Play-Along Songbook & Jammer -->
+        <div id="playSongsView" class="is-hidden">
+          <div class="songs-layout">
+            <aside class="song-list-col" id="songListCol"></aside>
+
+            <div class="song-player-col">
+              <div class="song-player-card" id="songPlayerCard">
+                <div class="song-player-top">
+                  <div>
+                    <div class="song-title-row">
+                      <h3 id="songTitle">Twinkle Twinkle Little Star</h3>
+                      <span class="difficulty-tag" id="songLevelBadge">Day 2 · 3 Chords</span>
+                    </div>
+                    <p class="song-meta-line" id="songMetaLine">Strum: Basic Downbeat · 80 BPM</p>
+                  </div>
+
+                  <div class="song-transport">
+                    <button type="button" class="btn btn-primary" id="songPlayBtn">Play Along</button>
+                    <button type="button" class="btn btn-secondary" id="songStopBtn">Reset</button>
+                  </div>
+                </div>
+
+                <div class="song-tempo-strip">
+                  <label for="songBpmSlider">Speed: <strong class="mono-inline"><span id="songBpmVal">80</span> BPM</strong></label>
+                  <input type="range" id="songBpmSlider" min="55" max="125" value="80">
+                </div>
+
+                <div class="song-live-chords">
+                  <div class="live-chord-panel is-now">
+                    <span class="mini-label">Play Now</span>
+                    <strong class="live-chord-symbol" id="songNowChordName">C</strong>
+                    <div id="songNowChordSvg" class="mini-svg-slot"></div>
+                  </div>
+                  <div class="live-chord-arrow" aria-hidden="true">→</div>
+                  <div class="live-chord-panel is-next">
+                    <span class="mini-label">Coming Up Next</span>
+                    <strong class="live-chord-symbol" id="songNextChordName">F</strong>
+                    <div id="songNextChordSvg" class="mini-svg-slot"></div>
+                  </div>
+                </div>
+
+                <div class="song-chart" id="songChart"></div>
+
+                <p class="coaching-note" id="songCoachTip"></p>
+              </div>
+
+              <div class="jammer-card">
+                <div class="jammer-head">
+                  <div>
+                    <h3>Custom 4-Chord Loop Jammer</h3>
+                    <p class="section-hint">Apna khud ka 4-chord Bollywood ya pop progression banao aur loop par bajao!</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary" id="jammerPlayBtn">Jam Loop</button>
+                </div>
+                <div class="jammer-slots" id="jammerSlots"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <p>Ukulele Saathi · 100% On-Device Audio &amp; Camera Coach · Standard G-C-E-A</p>
+      <button type="button" class="btn-link" id="resetProgressBtn">Reset Progress</button>
+    </footer>
+  </div>
+
+  <!-- Mobile Bottom Navigation (5 crisp tabs) -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button type="button" class="mobile-nav-btn is-active" data-tab="coach">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+      <span>Coach</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="learn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      <span>7-Day</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="tuner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      <span>Tuner</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="chords">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="18" x="4" y="3" rx="2"/><line x1="8" x2="8" y1="3" y2="21"/><line x1="12" x2="12" y1="3" y2="21"/><line x1="16" x2="16" y1="3" y2="21"/><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/></svg>
+      <span>Chords</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="play">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Play</span>
+    </button>
+  </nav>
+
+  <script src="./data.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./coach.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

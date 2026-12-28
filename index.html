@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#2A1C14">
-  <meta name="description" content="Ukulele Saathi — 50/50 Split-Screen Live Fingerstyle Ukulele Coach PWA. Listens to every plucked string in real time, watches your posture on split-screen camera, records practice, and gives Hinglish coach feedback.">
+  <meta name="description" content="Ukulele Saathi — 50/50 Split-Screen Soprano Ukulele Fingerstyle Coach PWA. Visual Left-Hand chord + glowing Right-Hand strings (Top G to Bottom A), real-time pluck listening, and mirrored camera recording.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ukulele Saathi">
-  <title>Ukulele Saathi — Split-Screen Fingerstyle Coach</title>
+  <title>Ukulele Saathi — Split-Screen Soprano Fingerstyle Coach</title>
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon.svg">
   <link rel="manifest" href="./manifest.json">
@@ -18,25 +18,26 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <!-- TRUE 100dvh 50/50 SPLIT-SCREEN STUDIO -->
+  <!-- TRUE 100dvh 50/50 SPLIT-SCREEN SOPRANO FINGERSTYLE STUDIO -->
   <div class="studio-viewport">
 
-    <!-- SLIM STUDIO TOP BAR (48px) -->
+    <!-- SLIM STUDIO TOP BAR (46px) -->
     <header class="studio-topbar">
       <div class="topbar-left">
-        <img src="./icon.svg" alt="Ukulele Saathi" class="topbar-icon" width="28" height="28">
+        <img src="./icon.svg" alt="Ukulele Saathi" class="topbar-icon" width="26" height="26">
         <select id="drillSelect" class="drill-select" aria-label="Select fingerstyle practice drill"></select>
       </div>
       <div class="topbar-actions">
+        <button type="button" class="top-chip is-highlight" id="fingerStyleBtn" title="Switch between Soprano 3-Finger (Thumb on G&C) and 4-Finger (T-I-M-R)">3-Finger</button>
         <button type="button" class="top-chip" id="openTunerBtn">Tuner</button>
-        <button type="button" class="top-chip" id="openGuideBtn"><span class="hide-xs">T·I·M·R &amp; </span>Chords</button>
-        <button type="button" class="top-chip" id="openHistoryBtn">Log</button>
+        <button type="button" class="top-chip" id="openGuideBtn">Guide</button>
+        <button type="button" class="top-chip hide-xs" id="openHistoryBtn">Log</button>
       </div>
     </header>
 
-    <!-- ==================== TOP 50%: FINGERSTYLE TAB & LIVE AUDIO EAR ==================== -->
-    <section class="split-pane split-top" aria-label="Fingerstyle TAB and live audio analysis">
-      <!-- Live Ear Proof Bar -->
+    <!-- ==================== TOP 50%: VISUAL LEFT-HAND + RIGHT-HAND SOPRANO STAGE ==================== -->
+    <section class="split-pane split-top" aria-label="Visual Soprano fingerstyle guide and live audio ear">
+      <!-- Row 1: Live Ear Proof Bar + Demo -->
       <div class="ear-strip">
         <div class="ear-status-group">
           <span class="ear-dot" id="earStatusDot"></span>
@@ -49,52 +50,53 @@
         </div>
 
         <div class="ear-controls">
-          <button type="button" class="mini-ctrl-btn" id="micBoostBtn" title="Increase mic sensitivity for soft nylon plucks">Boost: High</button>
-          <button type="button" class="mini-ctrl-btn is-accent" id="playDemoBtn">▶ Demo</button>
+          <button type="button" class="mini-ctrl-btn" id="micBoostBtn" title="Mic sensitivity">Boost: Max</button>
+          <button type="button" class="mini-ctrl-btn is-accent" id="playDemoBtn">▶ Suno (Demo)</button>
         </div>
       </div>
 
-      <!-- Active Chord + Mode Switch Row -->
-      <div class="tab-header-row">
-        <div class="chord-callout">
-          <button type="button" class="hold-chord-btn" id="activeChordPopBtn" title="Tap to see chord diagram">
-            <span class="hold-label">HOLD</span>
-            <strong id="tabHoldChord">C</strong>
-          </button>
-          <div class="drill-meta">
-            <strong id="tabPatternTitle">4-Finger Roll: T → I → M → R</strong>
-            <span id="tabTargetPrompt">Thumb (T) se top G string pluck karo</span>
+      <!-- Row 2: CRYSTAL-CLEAR LEFT HAND (Chord) + RIGHT HAND (4 Real-Order Strings: Top G → Bottom A) -->
+      <div class="visual-coach-grid">
+        <!-- LEFT CARD: ALWAYS-VISIBLE LEFT-HAND CHORD DIAGRAM -->
+        <div class="left-hand-card" id="activeChordPopBtn" role="button" tabindex="0" title="Tap to hear or inspect chord">
+          <div class="lh-head">
+            <span class="hand-tag">LEFT HAND</span>
+            <strong class="lh-chord-name" id="liveChordName">C</strong>
+          </div>
+          <div class="lh-svg-slot" id="liveChordSvg"></div>
+          <span class="lh-sub">Pakad ke rakho</span>
+        </div>
+
+        <!-- RIGHT CARD: 4 REAL UKULELE STRINGS IN EYE ORDER (TOP G → BOTTOM A) -->
+        <div class="right-hand-card">
+          <div class="rh-head">
+            <span class="hand-tag">RIGHT HAND · PLUCK GLOWING STRING</span>
+            <div class="mode-pills" role="tablist">
+              <button type="button" class="mode-pill is-active" data-practice-mode="wait" id="modeWaitBtn">Wait</button>
+              <button type="button" class="mode-pill" data-practice-mode="flow" id="modeFlowBtn">Flow</button>
+            </div>
+          </div>
+
+          <!-- 4 Interactive String Rows (Top G, 2nd C, 3rd E, Bottom A) -->
+          <div class="visual-strings-rack" id="visualStringsRack">
+            <!-- Rendered dynamically by coach.js -->
+          </div>
+
+          <!-- Compact Pattern Sequence Progress Strip -->
+          <div class="step-sequence-strip" id="stepSequenceStrip" aria-label="Pluck sequence steps">
+            <!-- Rendered dynamically by coach.js -->
           </div>
         </div>
-
-        <div class="mode-pills" role="tablist" aria-label="Practice mode">
-          <button type="button" class="mode-pill is-active" data-practice-mode="wait" id="modeWaitBtn">Wait-for-Pluck</button>
-          <button type="button" class="mode-pill" data-practice-mode="flow" id="modeFlowBtn">Rhythm Flow</button>
-        </div>
       </div>
 
-      <!-- INTERACTIVE 4-STRING UKULELE FINGERSTYLE TAB (A - E - C - G) -->
-      <div class="tab-stage-wrap">
-        <div class="tab-string-labels" aria-hidden="true">
-          <div class="str-tag is-r"><strong>A</strong><span>R</span></div>
-          <div class="str-tag is-m"><strong>E</strong><span>M</span></div>
-          <div class="str-tag is-i"><strong>C</strong><span>I</span></div>
-          <div class="str-tag is-t"><strong>G</strong><span>T</span></div>
-        </div>
-
-        <div class="tab-scroll-track" id="tabScrollTrack" aria-label="Interactive ukulele fingerstyle tablature">
-          <!-- Columns rendered by coach.js -->
-        </div>
-      </div>
-
-      <!-- Live Coach Whisper + Progress Counter -->
+      <!-- Row 3: Crystal-Clear Plain Hinglish Instruction Bar -->
       <div class="coach-whisper-bar">
         <p class="coach-whisper-text" id="coachWhisperText" role="status" aria-live="polite">
-          Neeche "Start Camera + Mic" dabao — aapka ukulele sun kar har pluck par live guide milega!
+          1) Left hand se C pakdo · 2) ▶ Demo suno · 3) Neeche Start Camera + Mic dabakar glowing string bajao!
         </p>
         <div class="whisper-stats">
           <span class="stat-pill" id="stepProgressPill">0 / 16</span>
-          <button type="button" class="mini-ctrl-btn" id="restartStepsBtn" title="Restart drill from step 1">↺</button>
+          <button type="button" class="mini-ctrl-btn" id="restartStepsBtn" title="Restart from Step 1">↺</button>
         </div>
       </div>
     </section>
@@ -103,36 +105,31 @@
     <section class="split-pane split-bottom" aria-label="Live camera mirror and practice recorder">
       <video id="coachVideo" class="camera-video" playsinline muted autoplay></video>
 
-      <!-- Accurate Mirrored Ukulele Silhouette & Hand Position Overlay -->
-      <!-- For right-handed player in mirrored selfie view: Body/Soundhole is lower-right, Neck angles UP-LEFT (~25°) -->
+      <!-- Accurate Mirrored 21" Soprano Ukulele Silhouette & Hand Position Overlay -->
       <svg id="ukuleleGuideSvg" class="ukulele-guide-overlay" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g id="ukuleleGuideGroup">
-          <!-- Ukulele Body & Soundhole (Lower Right — Plucking Hand Zone) -->
-          <g transform="translate(515, 290) rotate(-22)">
-            <!-- Figure-8 subtle silhouette -->
-            <path d="M-115,-22 C-115,-72 -68,-92 -28,-74 C-8,-64 10,-64 32,-78 C82,-104 140,-72 140,0 C140,72 82,104 32,78 C10,64 -8,64 -28,74 C-68,92 -115,72 -115,22 Z"
-                  fill="rgba(250, 246, 240, 0.06)" stroke="rgba(250, 246, 240, 0.52)" stroke-width="2.5" stroke-dasharray="10 7"/>
+          <!-- Compact 21" Soprano silhouette: Body lower-right, Neck up-left (~25°) -->
+          <g transform="translate(505, 285) rotate(-22)">
+            <path d="M-98,-20 C-98,-64 -58,-82 -24,-66 C-6,-58 8,-58 28,-70 C72,-92 122,-64 122,0 C122,64 72,92 28,70 C8,58 -6,58 -24,66 C-58,82 -98,64 -98,20 Z"
+                  fill="rgba(250, 246, 240, 0.06)" stroke="rgba(250, 246, 240, 0.55)" stroke-width="2.5" stroke-dasharray="10 7"/>
             <!-- Soundhole target -->
-            <circle cx="-22" cy="0" r="36" fill="rgba(45, 106, 87, 0.16)" stroke="#5BD1AE" stroke-width="2.5"/>
-            <!-- Neck extending UP-LEFT -->
-            <rect x="-355" y="-21" width="242" height="42" rx="6"
+            <circle cx="-18" cy="0" r="32" fill="rgba(45, 106, 87, 0.18)" stroke="#5BD1AE" stroke-width="2.5"/>
+            <!-- Compact 12-fret Soprano neck extending UP-LEFT -->
+            <rect x="-305" y="-19" width="208" height="38" rx="6"
                   fill="rgba(200, 90, 50, 0.10)" stroke="rgba(244, 162, 97, 0.72)" stroke-width="2.2" stroke-dasharray="8 6"/>
-            <!-- 4 faint string lines -->
-            <line x1="-350" y1="-12" x2="65" y2="-12" stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
-            <line x1="-350" y1="-4"  x2="65" y2="-4"  stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
-            <line x1="-350" y1="4"   x2="65" y2="4"   stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
-            <line x1="-350" y1="12"  x2="65" y2="12"  stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
-            <!-- Headstock -->
-            <rect x="-418" y="-27" width="64" height="54" rx="12"
+            <line x1="-300" y1="-10" x2="55" y2="-10" stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
+            <line x1="-300" y1="-3"  x2="55" y2="-3"  stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
+            <line x1="-300" y1="3"   x2="55" y2="3"   stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
+            <line x1="-300" y1="10"  x2="55" y2="10"  stroke="rgba(250,246,240,0.28)" stroke-width="1.2"/>
+            <rect x="-362" y="-24" width="58" height="48" rx="11"
                   fill="none" stroke="rgba(244, 162, 97, 0.55)" stroke-width="2" stroke-dasharray="6 5"/>
           </g>
 
-          <!-- Clear non-rotated positioning labels -->
-          <rect x="115" y="96" width="186" height="28" rx="14" fill="rgba(42, 28, 20, 0.72)"/>
-          <text x="208" y="114" text-anchor="middle" fill="#F6D5B0" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Left Hand · Neck (~25° Up)</text>
+          <rect x="140" y="102" width="186" height="28" rx="14" fill="rgba(42, 28, 20, 0.74)"/>
+          <text x="233" y="120" text-anchor="middle" fill="#F6D5B0" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Left Hand · Hold Chord</text>
 
-          <rect x="430" y="346" width="210" height="28" rx="14" fill="rgba(42, 28, 20, 0.72)"/>
-          <text x="535" y="364" text-anchor="middle" fill="#A5E8D2" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Right Hand · T I M R Pluck</text>
+          <rect x="422" y="344" width="212" height="28" rx="14" fill="rgba(42, 28, 20, 0.74)"/>
+          <text x="528" y="362" text-anchor="middle" fill="#A5E8D2" font-size="13" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Right Hand · Pluck Soundhole</text>
         </g>
       </svg>
 
@@ -159,8 +156,8 @@
       <!-- Initial Camera Prompt Overlay -->
       <div class="cam-start-overlay" id="camStartOverlay">
         <div class="cam-start-card">
-          <h2>Live Camera &amp; Ukulele Ear</h2>
-          <p>Aapka ukulele sunega (har single pluck detect hoga) aur aapki hand positioning live observe karega — 100% on-device.</p>
+          <h2>Apna Kala Soprano Camera par Rakho</h2>
+          <p>Upar jo string glow kare use Right Hand se pluck karo — Mic live sunega aur neeche camera aapki position observe karega!</p>
           <div class="cam-start-btns">
             <button type="button" class="btn btn-primary" id="startCamMicBtn">Start Camera + Mic</button>
             <button type="button" class="btn btn-dark-outline" id="startMicOnlyBtn">Mic Only (No Video)</button>
@@ -169,7 +166,7 @@
       </div>
 
       <!-- Floating Bottom Action Bar inside Camera Pane -->
-      <div class="cam-bottom-controls" id="camBottomControls">
+      <div class="cam-bottom-controls is-hidden" id="camBottomControls">
         <button type="button" class="btn btn-record" id="recordCoachBtn">● Record &amp; Coach</button>
         <button type="button" class="btn btn-dark-outline" id="stopCamBtn">Stop</button>
       </div>
@@ -214,7 +211,7 @@
     <div class="drawer-sheet">
       <div class="drawer-head">
         <div>
-          <span class="eyebrow">Standard G-C-E-A</span>
+          <span class="eyebrow">Standard 21" Soprano G-C-E-A</span>
           <h3>High-Sensitivity Ukulele Tuner</h3>
         </div>
         <button type="button" class="close-x" data-close-modal="tunerModal" aria-label="Close">✕</button>
@@ -225,7 +222,7 @@
           <strong class="tuner-note-xl" id="tunerNoteXl">—</strong>
           <div>
             <div class="tuner-hz-mono" id="tunerHzMono">Tap a string or Enable Mic</div>
-            <div class="tuner-status-msg" id="tunerStatusMsg">G-C-E-A Standard Tuning</div>
+            <div class="tuner-status-msg" id="tunerStatusMsg">Upar se Neeche: G · C · E · A</div>
           </div>
         </div>
         <div class="cents-track">
@@ -248,31 +245,32 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: FINGERSTYLE T-I-M-R GUIDE & C-D-E-F-G CHORDS ==================== -->
-  <div class="drawer-backdrop is-hidden" id="guideModal" role="dialog" aria-modal="true" aria-label="Fingerstyle Guide and Chords">
+  <!-- ==================== MODAL 3: SOPRANO FINGERSTYLE HOW-TO & CHORDS ==================== -->
+  <div class="drawer-backdrop is-hidden" id="guideModal" role="dialog" aria-modal="true" aria-label="Soprano Fingerstyle Guide">
     <div class="drawer-sheet">
       <div class="drawer-head">
         <div>
-          <span class="eyebrow">Right-Hand Fingerstyle Blueprint</span>
-          <h3>Fingerstyle Kaise Bajaye (T · I · M · R)</h3>
+          <span class="eyebrow">21" Soprano Ukulele · Easy Guide</span>
+          <h3>Is App ko Kaise Use Karein &amp; Fingerstyle Rules</h3>
         </div>
         <button type="button" class="close-x" data-close-modal="guideModal" aria-label="Close">✕</button>
       </div>
 
-      <div class="timr-grid">
-        <div class="timr-card is-t"><strong>T · Thumb</strong><span>4th String (G · Top)</span><p>Neeche ki taraf (downward) halka pluck karo.</p></div>
-        <div class="timr-card is-i"><strong>I · Index</strong><span>3rd String (C)</span><p>Fingertip se upar ki taraf (upward) smoothly pluck karo.</p></div>
-        <div class="timr-card is-m"><strong>M · Middle</strong><span>2nd String (E)</span><p>Curved finger se upward pluck — wrist hawa mein float kare.</p></div>
-        <div class="timr-card is-r"><strong>R · Ring</strong><span>1st String (A · Bottom)</span><p>Melody string! Light fingertip touch se bright ring nikalo.</p></div>
+      <div class="guide-tips-box">
+        <strong>3 Simple Steps (10 Seconds mein Start!):</strong>
+        <ol class="howto-steps">
+          <li><strong>Step 1 (Left Hand):</strong> Upar left box mein jo chord likha hai (jaise <code>C</code> ya <code>F</code>), use pakad kar rakho.</li>
+          <li><strong>Step 2 (▶ Suno):</strong> Pehle <strong>▶ Suno (Demo)</strong> dabao — dekho kaunsi string glow kar rahi hai aur sound kaisa hai.</li>
+          <li><strong>Step 3 (Pluck &amp; Record):</strong> Neeche <strong>Start Camera + Mic</strong> dabao → jo string glow kare, use batayi hui right-hand ungli se bajao → app sunega aur green ✓ karke next string dikhayega!</li>
+        </ol>
       </div>
 
-      <div class="guide-tips-box">
-        <strong>3 Golden Fingerstyle Rules:</strong>
-        <ul>
-          <li><strong>Positioning:</strong> Right hand soundhole ke theek upar rakho, palm ukulele body par mat chipkao.</li>
-          <li><strong>1 Finger = 1 String:</strong> Pehle Drill 1 &amp; 2 mein har finger ko uski apni string par aadat lagao — phir dekhna nahi padega.</li>
-          <li><strong>Left Hand:</strong> C, D, E, F, G chords aapko aate hi hain — bas unhe clean press rakhkar right hand se pattern chalao!</li>
-        </ul>
+      <h4 class="sub-section-title">Soprano 3-Finger Method (Best for 21" Small Body!)</h4>
+      <div class="timr-grid">
+        <div class="timr-card is-t"><strong>Thumb (अंगूठा)</strong><span>Top G + 2nd C Strings</span><p>Upar ki dono strings (G aur C) neeche ki taraf Thumb se bajao — Soprano par super comfortable!</p></div>
+        <div class="timr-card is-i"><strong>Index (पहली उंगली)</strong><span>3rd String (E)</span><p>Fingertip se halke se upar ki taraf pluck karo.</p></div>
+        <div class="timr-card is-m"><strong>Middle (बीच की उंगली)</strong><span>Bottom String (A)</span><p>Sabse neeche wali melody string A ko smooth upar pluck karo.</p></div>
+        <div class="timr-card is-r"><strong>4-Finger Option</strong><span>Top Bar → "4-Finger"</span><p>Agar aap har string ke liye alag ungli (T-I-M-R) chahte ho, toh top bar se 1 tap mein switch karo!</p></div>
       </div>
 
       <h4 class="sub-section-title">Quick Chord Voicings (Tap to Hear)</h4>

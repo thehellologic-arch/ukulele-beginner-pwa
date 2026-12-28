@@ -1,9 +1,8 @@
 /* ==========================================================================
-   Ukulele Saathi — Split-Screen Live Fingerstyle Coach Engine
-   - Wait-for-Pluck Real-Time Single-Note Listener (hears every string!)
-   - Rhythm Flow Mode + Interactive Demo Playback
-   - Live Mirrored Camera + Ukulele Silhouette + Hand Motion Observer
-   - MediaRecorder Video+Audio Self-Recording & Real Fingerstyle Coach Report
+   Ukulele Saathi — Split-Screen Soprano Visual Coach Engine
+   - Always-Visible Left-Hand Chord Card + 4 Real-Order Glowing Strings (G-C-E-A)
+   - Soprano 3-Finger (T, T, I, M) & 4-Finger (T, I, M, R) Right-Hand Support
+   - Wait-for-Pluck Live Listening + Rhythm Flow + Demo + Camera Self-Recorder
    ========================================================================== */
 
 (function () {
@@ -15,6 +14,7 @@
     constructor() {
       this.activeDrillIdx = 0;
       this.practiceMode = 'wait'; // 'wait' | 'flow'
+      this.fingerStyle = '3finger'; // '3finger' (best for 21" Soprano) | '4finger'
       this.currentStepIdx = 0;
       this.hitSteps = new Set();
 
@@ -43,13 +43,13 @@
       this.recClockTimer = null;
       this.recSeconds = 0;
 
-      // Debounce for note advancement
+      // Debounce
       this.lastMatchAt = 0;
       this.lastMatchedMidi = null;
       this.lastCueAt = 0;
       this.lastSpokenAt = 0;
 
-      // Vision canvas (96x54 ultra-lightweight)
+      // Lightweight Vision Canvas
       this.vCanvas = document.createElement('canvas');
       this.vCanvas.width = 96;
       this.vCanvas.height = 54;
@@ -104,85 +104,115 @@
       return drill.steps[this.currentStepIdx % drill.steps.length];
     }
 
-    // ==================== RENDER 4-STRING UKULELE TAB ====================
-    renderTab() {
+    // ==================== VISUAL LEFT-HAND + 4 REAL-ORDER RIGHT-HAND STRINGS ====================
+    renderVisualStage(scrollSeq = false) {
       const drill = this.getDrill();
-      const track = document.getElementById('tabScrollTrack');
+      const step = this.getCurrentStep();
+      const chord = DATA.chords[step.chord];
 
-      // Standard ukulele TAB rows top-to-bottom: A (3), E (2), C (1), G (0)
-      const rowStrings = [3, 2, 1, 0];
+      // 1. Update Left-Hand Always-Visible Chord Card
+      document.getElementById('liveChordName').textContent = step.chord;
+      if (window.renderCompactChordSvg) {
+        document.getElementById('liveChordSvg').innerHTML = window.renderCompactChordSvg(step.chord);
+      }
 
-      track.innerHTML = drill.steps
-        .map((step, colIdx) => {
-          const prevChord = colIdx > 0 ? drill.steps[colIdx - 1].chord : null;
-          const isChordStart = colIdx === 0 || step.chord !== prevChord;
-          const isCurrent = colIdx === this.currentStepIdx;
-          const isHit = this.hitSteps.has(colIdx);
+      // 2. Render 4 Real-Order Ukulele Strings (Top G -> 2nd C -> 3rd E -> Bottom A)
+      const rack = document.getElementById('visualStringsRack');
+      const targetStrings = new Set(step.notes.map((n) => n.string));
 
-          const linesHtml = rowStrings
-            .map((strIdx) => {
-              const note = step.notes.find((n) => n.string === strIdx);
-              if (!note) return '<div class="tab-cell"></div>';
-              return `
-                <div class="tab-cell">
-                  <span class="tab-note-dot finger-${note.finger}" title="${DATA.strings[strIdx].name} string fret ${note.fret} (${note.finger})">
-                    ${note.fret}
-                  </span>
-                </div>`;
-            })
-            .join('');
+      rack.innerHTML = DATA.strings
+        .map((str) => {
+          const isTarget = targetStrings.has(str.index);
+          const fInfo = DATA.getFingerInfo(str.index, this.fingerStyle);
+          const targetNote = step.notes.find((n) => n.string === str.index);
+          const fretNum = targetNote ? targetNote.fret : (chord ? chord.frets[str.index] : 0);
+          const fretTag = fretNum === 0 ? 'Open' : (fretNum === 5 ? 'Fret 5 · Dot 1' : `Fret ${fretNum}`);
+          const actionText = step.isPinch ? 'PINCH!' : 'PLUCK!';
 
           return `
-            <div class="tab-col ${isChordStart ? 'is-chord-start' : ''} ${isCurrent ? 'is-current' : ''} ${isHit ? 'is-hit' : ''}" data-step-idx="${colIdx}">
-              <div class="tab-col-lines">${linesHtml}</div>
-              <div class="tab-col-foot">${isChordStart ? `<strong>${step.chord}</strong>` : step.fingerLabel}</div>
-            </div>`;
+            <button type="button" class="vstr-row ${isTarget ? 'is-target' : ''}" data-str-idx="${str.index}" data-fret="${fretNum}">
+              <span class="vstr-name">
+                <strong>${str.name}</strong>
+                <small>${str.shortPos}</small>
+              </span>
+              <span class="vstr-wire-wrap">
+                <span class="vstr-wire ${str.index === 1 ? 'is-thick' : ''}"></span>
+                <span class="vstr-fret-chip">${fretTag}</span>
+              </span>
+              <span class="vstr-finger-pill" style="--fclr: ${fInfo.color}">
+                ${isTarget ? `<span class="pluck-now-tag">${actionText}</span>` : ''}
+                <span class="finger-short">${fInfo.code} · ${fInfo.label.split(' ')[0]}</span>
+              </span>
+            </button>`;
         })
         .join('');
 
-      track.querySelectorAll('.tab-col').forEach((col) => {
-        col.addEventListener('click', () => {
-          const idx = Number(col.dataset.stepIdx);
+      rack.querySelectorAll('.vstr-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const sIdx = Number(row.dataset.strIdx);
+          const fret = Number(row.dataset.fret);
           AUDIO.unlockSync();
-          this.currentStepIdx = idx;
-          AUDIO.playTabStep(drill.steps[idx], 0.52);
-          this.updateTabHighlight(true);
+          AUDIO.pluckString(sIdx, fret, 0, 0.54);
+          row.classList.remove('is-plucked');
+          void row.offsetWidth;
+          row.classList.add('is-plucked');
         });
       });
 
-      this.updateTabHighlight(false);
+      // 3. Render Step Sequence Strip
+      const strip = document.getElementById('stepSequenceStrip');
+      strip.innerHTML = drill.steps
+        .map((st, idx) => {
+          const prevChord = idx > 0 ? drill.steps[idx - 1].chord : null;
+          const chordDivider = idx === 0 || st.chord !== prevChord
+            ? `<span class="seq-chord-tag">${st.chord}</span>`
+            : '';
+          const isCur = idx === this.currentStepIdx;
+          const isHit = this.hitSteps.has(idx);
+          return `${chordDivider}<button type="button" class="seq-pill ${isCur ? 'is-current' : ''} ${isHit ? 'is-hit' : ''}" data-seq-idx="${idx}">${isHit ? '✓' : st.shortLabel}</button>`;
+        })
+        .join('');
+
+      strip.querySelectorAll('.seq-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const idx = Number(pill.dataset.seqIdx);
+          AUDIO.unlockSync();
+          this.currentStepIdx = idx;
+          AUDIO.playTabStep(drill.steps[idx], 0.52);
+          this.renderVisualStage(true);
+        });
+      });
+
+      if (scrollSeq) {
+        const curPill = strip.querySelector('.seq-pill.is-current');
+        if (curPill) curPill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+
+      document.getElementById('stepProgressPill').textContent = `${this.hitSteps.size} / ${drill.steps.length}`;
+      this.updateStepInstruction();
     }
 
-    updateTabHighlight(scrollIntoView = true) {
-      const drill = this.getDrill();
+    updateStepInstruction(prefixText = '') {
       const step = this.getCurrentStep();
-
-      document.getElementById('tabHoldChord').textContent = step.chord;
-      document.getElementById('tabPatternTitle').textContent = drill.title;
-      document.getElementById('stepProgressPill').textContent = `${this.hitSteps.size} / ${drill.steps.length}`;
-
-      // Exact clear Hinglish instruction for the current pluck
+      let msg = '';
       if (step.isPinch) {
-        const names = step.notes.map((n) => `${DATA.strings[n.string].name}(${n.finger})`).join(' + ');
-        document.getElementById('tabTargetPrompt').textContent = `Hold ${step.chord} · Pinch ${names} ek saath!`;
+        const parts = step.notes.map((n) => {
+          const s = DATA.strings[n.string];
+          const f = DATA.getFingerInfo(n.string, this.fingerStyle);
+          return `${s.name} (${f.label.split(' ')[0]})`;
+        });
+        msg = `Hold ${step.chord} → ${parts.join(' + ')} ko EK SAATH pinch karo!`;
       } else {
         const n = step.notes[0];
         const s = DATA.strings[n.string];
-        document.getElementById('tabTargetPrompt').textContent = `Hold ${step.chord} · ${s.fingerName} → ${s.name} string (Fret ${n.fret} · ${n.noteName})`;
+        const f = DATA.getFingerInfo(n.string, this.fingerStyle);
+        const where = s.index === 0 ? 'SABSE UPAR wali G' : s.index === 3 ? 'SABSE NEECHE wali A' : `${s.shortPos} (${s.name})`;
+        msg = `Hold ${step.chord} → ${f.label} se ${where} string pluck karo!`;
       }
-
-      const cols = document.querySelectorAll('#tabScrollTrack .tab-col');
-      cols.forEach((col, i) => {
-        col.classList.toggle('is-current', i === this.currentStepIdx);
-        col.classList.toggle('is-hit', this.hitSteps.has(i));
-      });
-
-      if (scrollIntoView && cols[this.currentStepIdx]) {
-        cols[this.currentStepIdx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
+      this.setWhisper(prefixText ? `${prefixText} ${msg}` : msg, prefixText ? 'good' : 'info');
     }
 
-    // ==================== PLAY INTERACTIVE DEMO ====================
+    // ==================== INTERACTIVE DEMO PLAYBACK ====================
     toggleDemo() {
       AUDIO.unlockSync();
       if (this.isDemoPlaying) {
@@ -191,7 +221,7 @@
       }
       this.stopFlowMode();
       this.isDemoPlaying = true;
-      document.getElementById('playDemoBtn').textContent = '■ Stop';
+      document.getElementById('playDemoBtn').textContent = '■ Stop Demo';
 
       const drill = this.getDrill();
       const stepMs = (60 / drill.bpm / 2) * 1000;
@@ -200,14 +230,25 @@
       const tick = () => {
         if (!this.isDemoPlaying) return;
         this.currentStepIdx = idx;
-        this.updateTabHighlight(true);
-        AUDIO.playTabStep(drill.steps[idx], 0.5);
+        this.renderVisualStage(true);
+        AUDIO.playTabStep(drill.steps[idx], 0.52);
+
+        // Animate glowing string vibrate during demo
+        drill.steps[idx].notes.forEach((n) => {
+          const el = document.querySelector(`.vstr-row[data-str-idx="${n.string}"]`);
+          if (el) {
+            el.classList.remove('is-plucked');
+            void el.offsetWidth;
+            el.classList.add('is-plucked');
+          }
+        });
+
         idx++;
         if (idx >= drill.steps.length) {
           this.stopDemo();
           this.currentStepIdx = 0;
-          this.updateTabHighlight(true);
-          this.setWhisper('Ab aapki baari! Same pattern apne ukulele par pluck karo.', 'info');
+          this.renderVisualStage(true);
+          this.setWhisper('Demo suna! Ab neeche "Start Camera + Mic" dabakar same strings pluck karo.', 'good');
         }
       };
 
@@ -221,18 +262,15 @@
         clearInterval(this.demoTimer);
         this.demoTimer = null;
       }
-      document.getElementById('playDemoBtn').textContent = '▶ Demo';
+      document.getElementById('playDemoBtn').textContent = '▶ Suno (Demo)';
     }
 
-    // ==================== START CAMERA + HIGH-SENSITIVITY MIC ====================
+    // ==================== START CAMERA + BOOSTED MIC ====================
     async startMedia(withVideo = true) {
-      // CRITICAL: Unlock AudioContext SYNCHRONOUSLY before awaiting getUserMedia!
       AUDIO.unlockSync();
-      AUDIO.setSensitivity(this.highBoost ? 3.8 : 2.2);
+      AUDIO.setSensitivity(this.highBoost ? 4.2 : 2.4);
 
-      if (this.isListening) {
-        this.stopMedia();
-      }
+      if (this.isListening) this.stopMedia();
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         this.setWhisper('Browser mein Mic/Camera support nahi mila — Chrome ya Safari HTTPS par open karein.', 'warn');
@@ -241,14 +279,8 @@
 
       try {
         const constraints = {
-          audio: {
-            echoCancellation: false,
-            noiseSuppression: false,
-            autoGainControl: false
-          },
-          video: withVideo
-            ? { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 540 } }
-            : false
+          audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+          video: withVideo ? { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 540 } } : false
         };
 
         this.stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -260,33 +292,21 @@
           await videoEl.play().catch(() => {});
         }
 
-        // Attach boosted mic analyser
         AUDIO.attachMicStream(this.stream);
         this.isListening = true;
         this.prevLuma = null;
-
         this.updateMediaUI();
         this.startLiveLoops();
 
-        const drill = this.getDrill();
-        this.setWhisper(
-          this.hasVideo
-            ? `Live Coach ON! ${drill.coachIntro}`
-            : `Mic Listening ON! Apna ukulele pluck karo — har note upar live dikhega.`,
-          'good'
-        );
-
-        if (this.practiceMode === 'flow') {
-          this.startFlowMode();
-        }
+        this.updateStepInstruction('Mic ON ✓');
+        if (this.practiceMode === 'flow') this.startFlowMode();
         return true;
-      } catch (err) {
-        // Fallback: if camera failed, try mic-only automatically!
+      } catch (_) {
         if (withVideo) {
-          this.setWhisper('Camera access nahi mila — Mic-only mode try kar raha hoon...', 'warn');
+          this.setWhisper('Camera permission nahi mili — Mic-only mode try kar raha hoon...', 'warn');
           return this.startMedia(false);
         }
-        this.setWhisper('Microphone permission allow karein (browser address bar ke lock icon mein) aur dobara tap karein.', 'warn');
+        this.setWhisper('Mic permission allow karein (browser address bar lock icon) aur dobara tap karein.', 'warn');
         return false;
       }
     }
@@ -308,7 +328,7 @@
       this.hasVideo = false;
       this.isListening = false;
       this.updateMediaUI();
-      this.setWhisper('Camera & Mic band kar diye. Dobara shuru karne ke liye Start dabao.', 'info');
+      this.updateStepInstruction('');
     }
 
     // ==================== RECORDING & REAL COACH SESSION ====================
@@ -318,7 +338,6 @@
         this.stopRecording(true);
         return;
       }
-
       if (!this.isListening) {
         const ok = await this.startMedia(true);
         if (!ok) return;
@@ -328,10 +347,9 @@
       this.resetTelemetry();
       this.currentStepIdx = 0;
       this.hitSteps.clear();
-      this.renderTab();
+      this.renderVisualStage(true);
       this.recSeconds = 0;
 
-      // Setup MediaRecorder
       this.recordedChunks = [];
       if (this.recordedBlobUrl) {
         URL.revokeObjectURL(this.recordedBlobUrl);
@@ -359,8 +377,8 @@
 
       this.isRecording = true;
       this.updateMediaUI();
-      this.setWhisper(`● Recording & Coaching LIVE! ${this.getDrill().shortTitle} — har pluck clean bajao.`, 'good');
-      this.speak(`Shuru karo! ${this.getCurrentStep().chord} chord pakdo aur pluck karo.`);
+      this.updateStepInstruction('● Recording LIVE!');
+      this.speak(`Shuru karo! ${this.getCurrentStep().chord} pakdo aur glowing string bajao.`);
 
       if (this.recClockTimer) clearInterval(this.recClockTimer);
       this.recClockTimer = setInterval(() => {
@@ -370,16 +388,13 @@
         document.getElementById('recTimerText').textContent = `${m}:${s}`;
       }, 1000);
 
-      if (this.practiceMode === 'flow') {
-        this.startFlowMode();
-      }
+      if (this.practiceMode === 'flow') this.startFlowMode();
     }
 
     stopRecording(showReport = true) {
       if (!this.isRecording) return;
       this.isRecording = false;
       this.stopFlowMode();
-
       if (this.recClockTimer) {
         clearInterval(this.recClockTimer);
         this.recClockTimer = null;
@@ -398,20 +413,15 @@
           }
           finish();
         };
-        try {
-          this.mediaRecorder.stop();
-        } catch (_) {
-          finish();
-        }
+        try { this.mediaRecorder.stop(); } catch (_) { finish(); }
       } else {
         finish();
       }
     }
 
-    // ==================== LIVE AUDIO + VISION LOOPS ====================
+    // ==================== LIVE AUDIO & VISION ANALYSIS ====================
     startLiveLoops() {
       this.stopLiveLoops();
-
       const audioLoop = () => {
         if (!this.isListening) return;
         const frame = AUDIO.readLiveFrame();
@@ -426,20 +436,12 @@
     }
 
     stopLiveLoops() {
-      if (this.rafId) {
-        cancelAnimationFrame(this.rafId);
-        this.rafId = null;
-      }
-      if (this.visionTimer) {
-        clearInterval(this.visionTimer);
-        this.visionTimer = null;
-      }
+      if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = null; }
+      if (this.visionTimer) { clearInterval(this.visionTimer); this.visionTimer = null; }
     }
 
     processAudioFrame(frame) {
-      // 1. Always update live visual level meter so user sees mic is 100% alive!
       document.getElementById('earLevelFill').style.width = `${frame.levelPct}%`;
-
       const heardPill = document.getElementById('earHeardPill');
       const camNoteText = document.getElementById('camNoteText');
 
@@ -449,14 +451,12 @@
       }
 
       if (frame.noteName) {
-        const text = `${frame.noteName} · ${Math.round(frame.freq)}Hz`;
-        heardPill.textContent = text;
+        heardPill.textContent = `${frame.noteName} · ${Math.round(frame.freq)}Hz`;
         camNoteText.textContent = `Heard: ${frame.noteName}`;
       } else {
         heardPill.textContent = 'Plucking…';
       }
 
-      // Record raw pluck telemetry
       const now = performance.now();
       if (frame.isPluckOnset && this.isRecording) {
         this.stats.totalPlucksHeard++;
@@ -471,22 +471,17 @@
         this.stats.detectedNotes[frame.noteName] = (this.stats.detectedNotes[frame.noteName] || 0) + 1;
       }
 
-      // 2. Match against current TAB step!
       const step = this.getCurrentStep();
       const matched = step.notes.some((target) => {
-        // Exact MIDI match OR same pitch class (handles high-G / low-G / overtone!) within +-48 cents
         const exactMidi = Math.abs(frame.midi - target.midi) === 0;
         const samePitchClass = frame.pc === target.pc && Math.abs(frame.cents) <= 48;
         return exactMidi || samePitchClass;
       });
 
       if (matched) {
-        // Prevent same ringing string from advancing twice in <220ms unless a fresh pluck onset occurred
         const cooldown = frame.isPluckOnset ? 150 : 280;
         const sameAsLast = this.lastMatchedMidi === frame.midi && !frame.isPluckOnset;
-        if (now - this.lastMatchAt < cooldown || (sameAsLast && now - this.lastMatchAt < 460)) {
-          return;
-        }
+        if (now - this.lastMatchAt < cooldown || (sameAsLast && now - this.lastMatchAt < 460)) return;
 
         this.lastMatchAt = now;
         this.lastMatchedMidi = frame.midi;
@@ -501,15 +496,15 @@
         if (this.practiceMode === 'wait') {
           this.advanceWaitStep(frame);
         } else {
-          this.updateTabHighlight(false);
+          this.renderVisualStage(false);
         }
       } else if (now - this.lastCueAt > 2600 && frame.isPluckOnset) {
-        // Helpful, specific fingerstyle coaching nudge when user plucks a different string!
         this.lastCueAt = now;
         const target = step.notes[0];
-        const targetStr = DATA.strings[target.string];
+        const s = DATA.strings[target.string];
+        const f = DATA.getFingerInfo(target.string, this.fingerStyle);
         this.setWhisper(
-          `Abhi ${frame.noteName} suna — Target hai ${targetStr.name} string Fret ${target.fret} (${target.noteName}) with ${targetStr.fingerName}!`,
+          `Abhi ${frame.noteName} suna — glowing ${s.name} (${s.shortPos}) string ko ${f.label.split(' ')[0]} se bajao!`,
           'warn'
         );
       }
@@ -523,23 +518,16 @@
         this.stats.roundsCompleted++;
         this.currentStepIdx = 0;
         this.hitSteps.clear();
-        this.renderTab();
-        this.setWhisper('Shabaash!! Poora fingerstyle round clean complete! Next round shuru karo ✓', 'good');
+        this.renderVisualStage(true);
+        this.setWhisper('Shabaash!! Poora fingerstyle round clean complete! Next round bajao ✓', 'good');
         this.speak('Shabaash! Poora round clean bajaya!');
       } else {
         this.currentStepIdx = nextIdx;
-        this.updateTabHighlight(true);
-        const nextStep = this.getCurrentStep();
-        const nextNote = nextStep.notes[0];
-        const s = DATA.strings[nextNote.string];
-        this.setWhisper(
-          `Clean ${frame.noteName} ✓  Next: ${nextStep.isPinch ? `Pinch ${nextStep.fingerLabel}` : `${s.fingerName} → ${s.name} string (Fret ${nextNote.fret})`}`,
-          'good'
-        );
+        this.renderVisualStage(true);
+        this.updateStepInstruction(`Clean ${frame.noteName} ✓ Ab:`);
       }
     }
 
-    // Rhythm Flow Mode (steady beat stepping while listening & grading)
     startFlowMode() {
       this.stopFlowMode();
       if (!this.isListening) return;
@@ -554,22 +542,18 @@
           const strName = DATA.strings[drill.steps[prevIdx].notes[0].string].name;
           this.stats.missedStrings[strName] = (this.stats.missedStrings[strName] || 0) + 1;
         }
-
         AUDIO.playClick(prevIdx % 4 === 0);
         this.currentStepIdx = (prevIdx + 1) % drill.steps.length;
         if (this.currentStepIdx === 0) {
           this.hitSteps.clear();
           this.stats.roundsCompleted++;
         }
-        this.updateTabHighlight(true);
+        this.renderVisualStage(true);
       }, stepMs);
     }
 
     stopFlowMode() {
-      if (this.flowTimer) {
-        clearInterval(this.flowTimer);
-        this.flowTimer = null;
-      }
+      if (this.flowTimer) { clearInterval(this.flowTimer); this.flowTimer = null; }
     }
 
     processVideoFrame() {
@@ -612,7 +596,7 @@
       }
     }
 
-    // ==================== REAL POST-SESSION COACH REPORT ====================
+    // ==================== POST-SESSION REAL COACH REPORT ====================
     openCoachReport() {
       const drill = this.getDrill();
       const s = this.stats;
@@ -626,7 +610,6 @@
         ? Math.min(100, Math.round(s.claritySamples.reduce((a, b) => a + b, 0) / s.claritySamples.length))
         : 0;
 
-      // Rhythm consistency from pluck intervals
       let rhythmScore = 0;
       let estBpm = 0;
       if (s.pluckTimes.length >= 3) {
@@ -639,7 +622,7 @@
           const mean = dts.reduce((a, b) => a + b, 0) / dts.length;
           const vari = dts.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / dts.length;
           const cv = Math.sqrt(vari) / mean;
-          estBpm = Math.round(30000 / mean); // 8th-note pluck pace -> BPM
+          estBpm = Math.round(30000 / mean);
           rhythmScore = Math.max(38, Math.min(100, Math.round(100 - cv * 110)));
         }
       } else if (s.matchedSteps > 0) {
@@ -667,62 +650,54 @@
         ? s.driftCents.reduce((a, b) => a + b, 0) / s.driftCents.length
         : 0;
 
-      // Personalized Hinglish Fingerstyle Coach Advice
       const advice = [];
-
       if (!heardAnything) {
         advice.push({
           type: 'warn',
-          title: 'Ukulele ki awaaz mic tak nahi pahunchi',
-          text: 'Upar "Boost: Max" on karo, phone ko ukulele se ~1.5–2 feet par rakho, aur strings ko thoda saaf pluck karo.'
+          title: 'Ukulele ki awaaz mic tak kam pahunchi',
+          text: 'Phone ko apne Kala Soprano se ~1.5 feet par rakho aur upar "Boost: Max" ON rakh kar thoda clear pluck karo.'
         });
       } else {
         if (accuracyScore >= 80) {
           advice.push({
             type: 'good',
             title: `Super Clean Plucking (${s.matchedSteps} notes matched ✓)`,
-            text: `Aapki right-hand finger independence zabardast chal rahi hai! Ab agla drill try karo ya Rhythm Flow mode mein speed badhao.`
+            text: 'Aapki right-hand finger control mast ban rahi hai! Ab agla drill try karo ya Flow mode mein tempo badhao.'
           });
         } else {
           const weakEntry = Object.entries(s.missedStrings).sort((a, b) => b[1] - a[1])[0];
-          const weakStrHint = weakEntry && weakEntry[1] > 0
-            ? `Sabse zyada miss ${weakEntry[0]} string par hua — us finger ko bina dekhe feel karne ki 1-minute slow practice karo.`
-            : 'Pehle "Wait-for-Pluck" mode mein bina jaldi kiye har ek string ko saaf bajakar muscle memory lock karo.';
-          advice.push({ type: 'warn', title: 'Right-Hand String Accuracy Improve Karo', text: weakStrHint });
+          advice.push({
+            type: 'warn',
+            title: 'Right-Hand String Accuracy Improve Karo',
+            text: weakEntry && weakEntry[1] > 0
+              ? `Sabse zyada miss ${weakEntry[0]} string par hua — Wait mode mein slow bajakar us ungli ki aadat pakki karo.`
+              : 'Wait mode mein aaram se har glowing string ko match karo — 2 din mein bina dekhe bajne lagega!'
+          });
         }
 
         if (clarityScore < 60) {
           advice.push({
             type: 'warn',
-            title: 'String Buzz / Muting kam karo',
-            text: 'Fingerstyle mein har ek string akeli bajti hai, isliye left-hand fingers ko poora arch (curve) karke fret wire ke paas press karo taaki bagal ki string mute na ho.'
+            title: 'Soprano String Buzz / Muting kam karo',
+            text: '21" Soprano ke frets chhote hote hain — left-hand fingertips ko bilkul seedha (arched) rakhkar press karo taaki bagal wali string touch na ho.'
           });
         } else {
           advice.push({
             type: 'good',
-            title: `Crisp Nylon Tone (${clarityScore}% clarity ✓)`,
-            text: 'Har plucked note saaf ring kar raha hai — aapka fingertip pressure aur right-hand plucking angle sahi hai!'
+            title: `Clean Nylon Ring (${clarityScore}% clarity ✓)`,
+            text: 'Aapke Kala Soprano ki nylon strings bilkul saaf aur resonant baj rahi hain!'
           });
         }
 
         if (Math.abs(avgDrift) > 18) {
           advice.push({
             type: 'warn',
-            title: `Ukulele Tuning thodi ${avgDrift < 0 ? 'Flat' : 'Sharp'} thi (${Math.round(avgDrift)}¢)`,
-            text: 'Top bar se "Tuner" kholkar 30 seconds mein G-C-E-A exact green kar lo — fingerstyle notes aur sweet sunayi denge.'
-          });
-        }
-
-        if (this.hasVideo && avgBright < 48) {
-          advice.push({
-            type: 'info',
-            title: 'Camera Positioning Tip',
-            text: 'Light thodi kam thi — ukulele silhouette overlay ke saath neck ko ~25° upar rakho taaki replay mein aap apni dono hands clearly check kar sako.'
+            title: `Tuning thodi ${avgDrift < 0 ? 'Flat' : 'Sharp'} thi (${Math.round(avgDrift)}¢)`,
+            text: 'Top bar se "Tuner" kholkar 30 seconds mein G-C-E-A exact green kar lo.'
           });
         }
       }
 
-      // Render Report Modal
       document.getElementById('reportTitle').textContent = `${drill.shortTitle} · ${this.recSeconds}s`;
       document.getElementById('reportOverallScore').textContent = `${overall}/100`;
       document.getElementById('kpiAccuracy').textContent = `${accuracyScore}%`;
@@ -735,7 +710,7 @@
         .slice(0, 5)
         .map(([n]) => n);
       document.getElementById('reportSummaryLine').textContent =
-        `Matched: ${s.matchedSteps} plucks · Heard notes: ${topNotes.length ? topNotes.join(', ') : 'None'}${estBpm ? ` · Pace ~${estBpm} BPM` : ''}`;
+        `Matched: ${s.matchedSteps} plucks · Heard: ${topNotes.length ? topNotes.join(', ') : 'None'}${estBpm ? ` · Pace ~${estBpm} BPM` : ''}`;
 
       document.getElementById('reportAdviceList').innerHTML = advice
         .map((a) => `<div class="advice-item is-${a.type}"><strong>${a.title}</strong><p>${a.text}</p></div>`)
@@ -767,7 +742,7 @@
       });
     }
 
-    // ==================== UI STATE & HELPERS ====================
+    // ==================== UI HELPERS ====================
     setWhisper(text, tone = 'info') {
       const el = document.getElementById('coachWhisperText');
       if (!el) return;
@@ -811,8 +786,7 @@
 
       recBadge.classList.toggle('is-hidden', !this.isRecording);
       noteBadge.classList.toggle('is-hidden', !this.isListening);
-
-      recBtn.textContent = this.isRecording ? '■ Stop & Get Coach Report' : '● Record & Coach';
+      recBtn.textContent = this.isRecording ? '■ Stop & Coach Report' : '● Record & Coach';
       recBtn.classList.toggle('is-recording', this.isRecording);
     }
 
@@ -822,12 +796,8 @@
       this.activeDrillIdx = idx;
       this.currentStepIdx = 0;
       this.hitSteps.clear();
-      this.renderTab();
-      const drill = this.getDrill();
-      this.setWhisper(drill.coachIntro, 'info');
-      if (this.isListening && this.practiceMode === 'flow') {
-        this.startFlowMode();
-      }
+      this.renderVisualStage(true);
+      if (this.isListening && this.practiceMode === 'flow') this.startFlowMode();
     }
 
     init() {
@@ -837,14 +807,20 @@
         .join('');
       sel.addEventListener('change', (e) => this.selectDrill(Number(e.target.value)));
 
+      // Soprano 3-Finger vs 4-Finger toggle
+      document.getElementById('fingerStyleBtn').addEventListener('click', (e) => {
+        this.fingerStyle = this.fingerStyle === '3finger' ? '4finger' : '3finger';
+        e.currentTarget.textContent = this.fingerStyle === '3finger' ? '3-Finger' : '4-Finger';
+        this.renderVisualStage(false);
+      });
+
       document.getElementById('playDemoBtn').addEventListener('click', () => this.toggleDemo());
       document.getElementById('restartStepsBtn').addEventListener('click', () => {
         this.currentStepIdx = 0;
         this.hitSteps.clear();
-        this.renderTab();
+        this.renderVisualStage(true);
       });
 
-      // Wait-for-Pluck vs Rhythm Flow toggle
       document.querySelectorAll('[data-practice-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
           this.practiceMode = btn.dataset.practiceMode;
@@ -853,28 +829,25 @@
           });
           if (this.practiceMode === 'flow' && this.isListening) {
             this.startFlowMode();
-            this.setWhisper('Rhythm Flow ON! Beat ke saath steady fingerstyle bajao.', 'info');
+            this.setWhisper('Flow Mode ON! Beat ke saath steady bajao.', 'info');
           } else {
             this.stopFlowMode();
-            this.setWhisper('Wait-for-Pluck ON! Har highlight note ko saaf pluck karo — app sun kar aage badhega.', 'info');
+            this.updateStepInstruction('Wait Mode:');
           }
         });
       });
 
-      // Mic Boost Sensitivity Toggle
       document.getElementById('micBoostBtn').addEventListener('click', (e) => {
         this.highBoost = !this.highBoost;
         AUDIO.setSensitivity(this.highBoost ? 4.4 : 2.4);
         e.currentTarget.textContent = this.highBoost ? 'Boost: Max' : 'Boost: Normal';
       });
 
-      // Camera & Mic Start/Stop/Record
       document.getElementById('startCamMicBtn').addEventListener('click', () => this.startMedia(true));
       document.getElementById('startMicOnlyBtn').addEventListener('click', () => this.startMedia(false));
       document.getElementById('recordCoachBtn').addEventListener('click', () => this.toggleRecording());
       document.getElementById('stopCamBtn').addEventListener('click', () => this.stopMedia());
 
-      // Ukulele Positioning Overlay Controls
       document.getElementById('flipGuideBtn').addEventListener('click', () => {
         this.guideFlipped = !this.guideFlipped;
         document.getElementById('ukuleleGuideSvg').classList.toggle('is-flipped', this.guideFlipped);
@@ -896,16 +869,21 @@
         document.getElementById('reportModal').classList.add('is-hidden');
         this.currentStepIdx = 0;
         this.hitSteps.clear();
-        this.renderTab();
+        this.renderVisualStage(true);
       });
 
-      // Tap active "HOLD C" button to jump straight to that chord diagram in the Guide drawer
-      document.getElementById('activeChordPopBtn').addEventListener('click', () => {
-        const chordId = this.getCurrentStep().chord;
-        if (window.openChordInGuide) window.openChordInGuide(chordId);
+      // Tapping the Left-Hand Chord card strums the chord right away!
+      const chordCard = document.getElementById('activeChordPopBtn');
+      const playCurChord = () => {
+        AUDIO.unlockSync();
+        AUDIO.strumChord(this.getCurrentStep().chord, 'D', 0.95);
+      };
+      chordCard.addEventListener('click', playCurChord);
+      chordCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playCurChord(); }
       });
 
-      this.renderTab();
+      this.renderVisualStage(false);
       this.updateMediaUI();
     }
   }

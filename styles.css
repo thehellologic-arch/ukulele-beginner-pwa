@@ -150,6 +150,12 @@ button, select {
   background: rgba(255, 255, 255, 0.2);
 }
 
+.top-chip.is-highlight {
+  background: rgba(200, 90, 50, 0.34);
+  border-color: rgba(244, 162, 97, 0.65);
+  color: #FFF4E8;
+}
+
 /* 50/50 SPLIT PANES */
 .split-pane {
   flex: 1 1 50%;
@@ -158,13 +164,13 @@ button, select {
   position: relative;
 }
 
-/* ==================== TOP 50%: FINGERSTYLE TAB & LIVE AUDIO EAR ==================== */
+/* ==================== TOP 50%: VISUAL LEFT-HAND + RIGHT-HAND SOPRANO STAGE ==================== */
 .split-top {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 7px;
+  padding: 8px 12px;
   background: var(--bg-paper);
   border-bottom: 2px solid #2A1C14;
   overflow: hidden;
@@ -175,18 +181,18 @@ button, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 6px 10px;
+  padding: 5px 9px;
   flex-shrink: 0;
 }
 
 .ear-status-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   flex: 1;
   min-width: 0;
 }
@@ -205,7 +211,7 @@ button, select {
 }
 
 .ear-meter-wrap {
-  width: 72px;
+  width: 64px;
   flex-shrink: 0;
 }
 
@@ -225,11 +231,11 @@ button, select {
 
 .ear-heard-pill {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   color: var(--ink);
   background: var(--bg-warm);
-  padding: 3px 9px;
+  padding: 3px 8px;
   border-radius: 999px;
   white-space: nowrap;
   overflow: hidden;
@@ -254,7 +260,7 @@ button, select {
   color: var(--ink);
   border-radius: 8px;
   padding: 5px 9px;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -266,252 +272,307 @@ button, select {
   color: #FFFFFF;
 }
 
-/* Active Chord & Mode Row */
-.tab-header-row {
+/* ==================== VISUAL LEFT-HAND + RIGHT-HAND GRID ==================== */
+.visual-coach-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.hand-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Left Hand Chord Card */
+.left-hand-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  min-height: 0;
+  transition: border-color 0.15s ease;
+}
+
+.left-hand-card:hover {
+  border-color: var(--koa);
+}
+
+.lh-head {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.lh-chord-name {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--koa);
+  line-height: 1;
+}
+
+.lh-svg-slot {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lh-svg-slot svg {
+  height: 100%;
+  max-height: 122px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+.lh-sub {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+/* Right Hand 4-String Card */
+.right-hand-card {
+  background: #2F1E16;
+  color: #FAF6F0;
+  border-radius: 13px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.rh-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-.chord-callout {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.hold-chord-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 54px;
-  padding: 4px 10px;
-  background: var(--koa);
-  color: #FFFFFF;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.hold-label {
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  opacity: 0.85;
-}
-
-.hold-chord-btn strong {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  line-height: 1.05;
-}
-
-.drill-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.drill-meta strong {
-  font-size: 0.92rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.drill-meta span {
-  font-size: 0.78rem;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.right-hand-card .hand-tag {
+  color: #DFCBB2;
 }
 
 .mode-pills {
   display: inline-flex;
-  background: var(--bg-warm);
-  border-radius: 9px;
-  padding: 3px;
-  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 8px;
+  padding: 2px;
   flex-shrink: 0;
 }
 
 .mode-pill {
   border: none;
   background: transparent;
-  padding: 5px 10px;
-  border-radius: 7px;
-  font-size: 0.74rem;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.7rem;
   font-weight: 700;
-  color: var(--ink-soft);
+  color: #DFCBB2;
   cursor: pointer;
-  white-space: nowrap;
 }
 
 .mode-pill.is-active {
-  background: var(--bg-surface);
-  color: var(--koa);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-/* ==================== INTERACTIVE 4-STRING TAB STAFF ==================== */
-.tab-stage-wrap {
-  flex: 1 1 auto;
-  min-height: 112px;
-  display: flex;
-  align-items: stretch;
-  background: #332017;
-  border-radius: 14px;
-  overflow: hidden;
-  border: 1px solid rgba(42, 28, 20, 0.25);
-}
-
-.tab-string-labels {
-  flex: 0 0 46px;
-  display: grid;
-  grid-template-rows: repeat(4, 1fr);
-  background: #241610;
-  border-right: 2px solid #C9A66B;
-  padding: 8px 0 22px;
-}
-
-.str-tag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font-size: 0.76rem;
-  color: #FAF6F0;
-}
-
-.str-tag span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
+  background: var(--koa);
   color: #FFFFFF;
 }
 
-.str-tag.is-t span { background: var(--amber); }
-.str-tag.is-i span { background: var(--koa); }
-.str-tag.is-m span { background: var(--sage); }
-.str-tag.is-r span { background: var(--ring-clr); }
-
-.tab-scroll-track {
-  flex: 1;
-  display: flex;
-  align-items: stretch;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-behavior: smooth;
-  padding: 0 10px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-}
-
-.tab-col {
-  flex: 0 0 56px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  cursor: pointer;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  transition: background 0.14s ease;
-}
-
-.tab-col.is-chord-start {
-  border-left: 2px solid rgba(201, 166, 107, 0.55);
-}
-
-.tab-col.is-current {
-  background: rgba(200, 90, 50, 0.24);
-}
-
-.tab-col.is-hit {
-  background: rgba(45, 157, 120, 0.18);
-}
-
-.tab-col-lines {
-  flex: 1;
+/* 4 Real-Order Strings (Top G -> C -> E -> Bottom A) */
+.visual-strings-rack {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-rows: repeat(4, 1fr);
-  padding-top: 8px;
+  gap: 4px;
 }
 
-.tab-cell {
+.vstr-row {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #FAF6F0;
+  cursor: pointer;
+  text-align: left;
+  min-height: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.vstr-row.is-target {
+  background: rgba(200, 90, 50, 0.34);
+  border-color: #F4A261;
+  box-shadow: 0 0 0 1px rgba(244, 162, 97, 0.45);
+}
+
+.vstr-name {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.vstr-name strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: #FFF4E4;
+}
+
+.vstr-name small {
+  font-size: 0.64rem;
+  color: #CCB69E;
+  font-weight: 600;
+}
+
+.vstr-wire-wrap {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 40px;
 }
 
-/* Horizontal ukulele string line */
-.tab-cell::before {
-  content: "";
+.vstr-wire {
   position: absolute;
   left: 0;
   right: 0;
-  top: 50%;
-  height: 1.5px;
-  background: rgba(245, 239, 230, 0.28);
+  height: 2px;
+  background: rgba(245, 239, 230, 0.45);
+  border-radius: 2px;
 }
 
-.tab-note-dot {
+.vstr-wire.is-thick {
+  height: 3.5px;
+}
+
+.vstr-row.is-target .vstr-wire {
+  background: #FFD09B;
+  height: 3px;
+}
+
+.vstr-row.is-plucked .vstr-wire {
+  animation: strVibe 0.32s ease;
+  background: #5BD1AE;
+}
+
+@keyframes strVibe {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-2.5px); }
+  50% { transform: translateY(2.5px); }
+  75% { transform: translateY(-1.5px); }
+}
+
+.vstr-fret-chip {
   position: relative;
   z-index: 2;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+  background: #241610;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #F3E5D4;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.vstr-row.is-target .vstr-fret-chip {
+  background: #FAF6F0;
+  color: #2A1C14;
+  border-color: #FAF6F0;
+}
+
+.vstr-finger-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 700;
+  gap: 5px;
+  background: var(--fclr, var(--koa));
   color: #FFFFFF;
-  border: 2px solid #FAF6F0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-  transition: transform 0.14s ease;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
-.tab-note-dot.finger-T { background: var(--amber); }
-.tab-note-dot.finger-I { background: var(--koa); }
-.tab-note-dot.finger-M { background: var(--sage); }
-.tab-note-dot.finger-R { background: var(--ring-clr); }
-
-.tab-col.is-current .tab-note-dot {
-  transform: scale(1.22);
-  box-shadow: 0 0 0 4px rgba(250, 246, 240, 0.45);
+.pluck-now-tag {
+  background: #FAF6F0;
+  color: #2A1C14;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
 }
 
-.tab-col.is-hit .tab-note-dot {
-  background: #2D9D78;
-}
-
-.tab-col-foot {
-  height: 22px;
+/* Compact Pattern Sequence Strip */
+.step-sequence-strip {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: #DFCBB2;
-  background: rgba(0, 0, 0, 0.22);
+  gap: 4px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  padding-top: 2px;
+  scrollbar-width: none;
 }
 
-.tab-col.is-current .tab-col-foot {
-  color: #FFFFFF;
+.step-sequence-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.seq-chord-tag {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
   font-weight: 700;
+  color: #F4A261;
+  padding: 0 3px 0 5px;
+  flex-shrink: 0;
+}
+
+.seq-pill {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #E5D4C0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.seq-pill.is-current {
+  background: var(--koa);
+  border-color: #F4A261;
+  color: #FFFFFF;
+}
+
+.seq-pill.is-hit {
+  background: var(--sage);
+  border-color: #5BD1AE;
+  color: #FFFFFF;
 }
 
 /* Coach Whisper Strip */
@@ -519,47 +580,51 @@ button, select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   background: var(--bg-warm);
   border-radius: 10px;
-  padding: 7px 11px;
+  padding: 6px 10px;
   flex-shrink: 0;
 }
 
 .coach-whisper-text {
-  font-size: 0.82rem;
-  font-weight: 600;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--ink);
-  line-height: 1.3;
+  line-height: 1.28;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 
-.coach-whisper-text.is-good {
-  color: var(--sage);
-}
-
-.coach-whisper-text.is-warn {
-  color: #9A5B0F;
-}
+.coach-whisper-text.is-good { color: var(--sage); }
+.coach-whisper-text.is-warn { color: #9A5B0F; }
 
 .whisper-stats {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
 .stat-pill {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--ink-soft);
   background: var(--bg-surface);
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: 999px;
+}
+
+.howto-steps {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.howto-steps li {
+  margin-bottom: 5px;
 }
 
 /* ==================== BOTTOM 50%: LIVE CAMERA MIRROR ==================== */
@@ -1184,46 +1249,73 @@ button, select {
   }
 
   .studio-topbar {
-    padding: 0 8px;
-    gap: 6px;
+    padding: 0 7px;
+    gap: 5px;
   }
 
   .top-chip {
-    padding: 5px 8px;
-    font-size: 0.72rem;
+    padding: 4px 7px;
+    font-size: 0.7rem;
   }
 
   .split-top {
-    padding: 7px 9px;
+    padding: 6px 8px;
     gap: 5px;
   }
 
   .ear-meter-wrap {
-    width: 44px;
+    width: 38px;
   }
 
-  .tab-header-row {
-    flex-wrap: wrap;
-    gap: 6px;
+  .visual-coach-grid {
+    grid-template-columns: 92px 1fr;
+    gap: 7px;
   }
 
-  .drill-meta strong {
-    font-size: 0.84rem;
+  .left-hand-card {
+    padding: 5px 6px;
   }
 
-  .drill-meta span {
+  .lh-chord-name {
+    font-size: 1.15rem;
+  }
+
+  .right-hand-card {
+    padding: 6px 7px;
+  }
+
+  .vstr-row {
+    grid-template-columns: 44px 1fr auto;
+    gap: 5px;
+    padding: 2px 6px;
+  }
+
+  .vstr-name strong {
+    font-size: 0.88rem;
+  }
+
+  .vstr-name small {
+    font-size: 0.56rem;
+  }
+
+  .vstr-fret-chip {
+    font-size: 0.6rem;
+    padding: 1px 5px;
+  }
+
+  .vstr-finger-pill {
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    gap: 3px;
+  }
+
+  .pluck-now-tag {
+    font-size: 0.56rem;
+    padding: 1px 4px;
+  }
+
+  .coach-whisper-text {
     font-size: 0.74rem;
-    white-space: normal;
-    line-height: 1.25;
-  }
-
-  .tab-col {
-    flex: 0 0 48px;
-  }
-
-  .mode-pill {
-    padding: 4px 7px;
-    font-size: 0.69rem;
   }
 
   .report-kpis {

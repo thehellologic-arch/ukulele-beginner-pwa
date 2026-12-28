@@ -57,6 +57,8 @@
     return svg;
   }
 
+  window.renderCompactChordSvg = renderChordSvg;
+
   // ==================== MODAL HELPERS ====================
   function openModal(id) {
     document.getElementById(id).classList.remove('is-hidden');
@@ -85,7 +87,7 @@
         (s) => `
         <button type="button" class="tuner-str-btn" data-tuner-idx="${s.index}">
           <strong>${s.name}</strong>
-          <span>${s.freq.toFixed(0)} Hz</span>
+          <span>${s.shortPos} · ${s.freq.toFixed(0)}Hz</span>
         </button>`
       )
       .join('');
@@ -99,7 +101,7 @@
         if (!isTunerListening) {
           document.getElementById('tunerNoteXl').textContent = s.fullName;
           document.getElementById('tunerHzMono').textContent = `${s.freq.toFixed(2)} Hz Reference`;
-          document.getElementById('tunerStatusMsg').textContent = `${s.stringNumber} string (${s.fingerName})`;
+          document.getElementById('tunerStatusMsg').textContent = `${s.posLabel}`;
           document.getElementById('tunerNeedle').style.left = '50%';
         }
         row.querySelectorAll('.tuner-str-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
